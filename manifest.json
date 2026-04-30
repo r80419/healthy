@@ -1,0 +1,21 @@
+{
+  "name": "健康生活紀錄",
+  "short_name": "健康紀錄",
+  "description": "追蹤每日飲水與運動目標的健康小助手",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

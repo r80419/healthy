@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>健康生活紀錄</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="健康紀錄">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+    <div class="app-container">
+        <div id="confetti-container"></div>
+        
+        <header>
+            <div class="header-content">
+                <h1 id="page-title">健康生活</h1>
+                <div class="date-navigator">
+                    <button id="prev-date-btn" class="nav-arrow">◀</button>
+                    <div class="date-info">
+                        <span id="date-display">2026年4月30日</span>
+                        <small id="is-today-tag">今天</small>
+                    </div>
+                    <button id="next-date-btn" class="nav-arrow">▶</button>
+                </div>
+            </div>
+            <button id="settings-btn" class="icon-btn">⚙️</button>
+        </header>
+
+        <main id="main-content">
+            <!-- 喝水頁面 -->
+            <section id="water-page" class="page active">
+                <div class="card" id="water-card">
+                    <div class="card-header">
+                        <img src="icons/water_icon.png" alt="喝水" class="header-icon-img">
+                        <h2>每日喝水目標</h2>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="circular-progress-container">
+                            <div class="circular-progress" id="water-progress">
+                                <svg viewBox="0 0 200 200">
+                                    <circle class="bg" cx="100" cy="100" r="90"></circle>
+                                    <circle class="fg" cx="100" cy="100" r="90" id="water-circle"></circle>
+                                </svg>
+                                <div class="progress-text">
+                                    <span id="water-current">0</span>
+                                    <small>/ <span id="water-goal">2000</span> ml</small>
+                                </div>
+                                <!-- 大印章 -->
+                                <img src="icons/large_completed_stamp.png" class="large-stamp" id="water-large-stamp">
+                            </div>
+                            <div id="water-percentage" class="percentage-label">0%</div>
+                        </div>
+
+                        <div class="action-area">
+                            <div class="presets">
+                                <button class="add-btn water-add" data-amount="100">+100ml</button>
+                                <button class="add-btn water-add" data-amount="250">+250ml</button>
+                                <button class="add-btn water-add" data-amount="750">+750ml</button>
+                            </div>
+                            <div class="input-group">
+                                <input type="number" id="water-custom" placeholder="自定義 (ml)" inputmode="numeric">
+                                <button id="water-custom-btn">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 運動頁面 -->
+            <section id="exercise-page" class="page">
+                <div class="card" id="exercise-card">
+                    <div class="card-header">
+                        <img src="icons/exercise_icon.png" alt="運動" class="header-icon-img">
+                        <h2>運動消耗紀錄</h2>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="total-status">
+                            <div class="status-main">
+                                今日總消耗：<span id="exercise-current">0</span> kcal
+                            </div>
+                            <div class="status-sub">
+                                目標：<span id="exercise-goal">500</span> kcal | <span id="exercise-percentage">0%</span>
+                            </div>
+                            <div class="progress-bar-mini">
+                                <div id="exercise-progress-fill" class="fill"></div>
+                            </div>
+                            <!-- 大印章 -->
+                            <img src="icons/large_completed_stamp.png" class="large-stamp" id="exercise-large-stamp">
+                        </div>
+
+                        <div id="exercise-list" class="exercise-list"></div>
+
+                        <div class="management-section">
+                            <div class="mgmt-header">
+                                <h3>資料庫與目標管理</h3>
+                            </div>
+                            <div class="mgmt-buttons">
+                                <button id="toggle-custom-form" class="ios-btn secondary">
+                                    <span class="btn-icon">✚</span> 新增或編輯運動項目
+                                </button>
+                                <button id="toggle-goal-form" class="ios-btn secondary">
+                                    <span class="btn-icon">🎯</span> 修改每日達成目標
+                                </button>
+                            </div>
+
+                            <div id="custom-exercise-form" class="mgmt-form hidden">
+                                <div class="form-header"><h4 id="form-mode-title">新增運動</h4></div>
+                                <input type="hidden" id="edit-ex-id">
+                                <div class="ios-input-group">
+                                    <label>運動名稱</label>
+                                    <input type="text" id="new-ex-name" placeholder="例: 超慢跑">
+                                </div>
+                                <div class="form-row">
+                                    <div class="ios-input-group"><label>單位</label><input type="text" id="new-ex-unit"></div>
+                                    <div class="ios-input-group"><label>卡路里/單位</label><input type="number" id="new-ex-cal"></div>
+                                </div>
+                                <div class="form-actions">
+                                    <button id="cancel-ex-btn" class="ios-btn text">取消</button>
+                                    <button id="add-new-ex-btn" class="ios-btn primary">儲存項目</button>
+                                </div>
+                            </div>
+
+                            <div id="goal-management-form" class="mgmt-form hidden">
+                                <div class="form-header"><h4>修改每日目標</h4></div>
+                                <div class="ios-input-group">
+                                    <label>喝水目標 (ml)</label>
+                                    <input type="number" id="mgmt-water-goal">
+                                </div>
+                                <div class="ios-input-group">
+                                    <label>運動目標 (kcal)</label>
+                                    <input type="number" id="mgmt-exercise-goal">
+                                </div>
+                                <div class="form-actions">
+                                    <button id="cancel-goal-btn" class="ios-btn text">取消</button>
+                                    <button id="save-goals-btn" class="ios-btn primary">更新目標</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 歷史頁面 (月曆) -->
+            <section id="history-page" class="page">
+                <div class="card calendar-card">
+                    <div class="card-header">
+                        <span class="card-icon">📅</span>
+                        <h2>達成紀錄月曆</h2>
+                    </div>
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <button id="cal-prev-month" class="month-nav">◀</button>
+                            <h3 id="calendar-month-year">2026年4月</h3>
+                            <button id="cal-next-month" class="month-nav">▶</button>
+                        </div>
+                        <div class="calendar-weekdays">
+                            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                        </div>
+                        <div id="calendar-grid" class="calendar-grid"></div>
+                    </div>
+                    <div id="day-detail" class="day-detail hidden">
+                        <h4 id="detail-date">2026/04/30</h4>
+                        <div class="detail-items">
+                            <div class="detail-item"><span>💧 喝水</span><span id="detail-water">0 / 2000 ml</span></div>
+                            <div class="detail-item"><span>🔥 運動</span><span id="detail-exercise">0 / 500 kcal</span></div>
+                        </div>
+                        <p class="history-tip">※ 如需調整歷史紀錄，請切換至對應分頁並調整日期。</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部導覽列 -->
+        <nav class="tab-bar">
+            <button class="tab-item active" data-page="water">
+                <span class="tab-icon"><img src="icons/water_icon.png" class="tab-icon-img"></span>
+            </button>
+            <button class="tab-item" data-page="exercise">
+                <span class="tab-icon"><img src="icons/exercise_icon.png" class="tab-icon-img"></span>
+            </button>
+            <button class="tab-item" data-page="history">
+                <span class="tab-icon">📅</span>
+            </button>
+        </nav>
+
+        <!-- 設定彈窗 -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content">
+                <h2>快速設定</h2>
+                <div class="setting-item">
+                    <label>喝水目標 (ml)</label>
+                    <input type="number" id="goal-water-input">
+                </div>
+                <div class="setting-item">
+                    <label>運動目標 (kcal)</label>
+                    <input type="number" id="goal-exercise-input">
+                </div>
+                <div class="modal-actions">
+                    <button id="close-settings">取消</button>
+                    <button id="save-settings" class="primary">儲存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日期選取器彈窗 -->
+        <div id="datepicker-modal" class="modal">
+            <div class="modal-content datepicker-content">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="dp-prev-month" class="month-nav">◀</button>
+                        <h3 id="dp-month-year">2026年4月</h3>
+                        <button id="dp-next-month" class="month-nav">▶</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                    </div>
+                    <div id="dp-grid" class="calendar-grid"></div>
+                </div>
+                <div class="modal-actions">
+                    <button id="close-datepicker" class="ios-btn text">關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

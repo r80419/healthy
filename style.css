@@ -1,0 +1,983 @@
+:root {
+    --bg-color: #F2F2F7;
+    --card-bg: #FFFFFF;
+    --text-main: #000000;
+    --text-secondary: #8E8E93;
+    --danger-color: #FF3B30; /* 未達標時的紅色 */
+    --success-color: #34C759; /* 喝水達標後的綠色 */
+    --exercise-color: #FF9500; /* 運動達標後的橘色 */
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --border-radius: 20px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    padding-bottom: 40px;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    position: relative;
+    min-height: 100vh;
+}
+
+header {
+    padding: 20px 16px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.header-content {
+    flex: 1;
+}
+
+header h1 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+}
+
+/* 日期切換器 */
+.date-navigator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-arrow {
+    background: #FFFFFF;
+    border: 1px solid #E5E5EA;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.nav-arrow:active {
+    background: #F2F2F7;
+    transform: scale(0.9);
+}
+
+.date-info {
+    display: flex;
+    flex-direction: column;
+}
+
+#date-display {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    padding: 4px 8px;
+    margin-left: -8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+#date-display:active {
+    background: #E5E5EA;
+}
+
+#is-today-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: #007AFF;
+}
+
+#is-today-tag.hidden {
+    visibility: hidden;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 10px;
+}
+
+main {
+    padding: 0 16px 100px; /* 為底部導覽列留空間 */
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+/* 分頁邏輯 */
+.page {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 底部導覽列 */
+.tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 74px; /* 略微縮減高度，因為沒有文字了 */
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: 15px;
+    border-top: 1px solid #E5E5EA;
+    z-index: 1000;
+}
+
+.tab-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    cursor: pointer;
+    flex: 1;
+}
+
+.tab-item.active {
+    color: var(--primary-color);
+}
+
+.tab-item.active .tab-icon {
+    transform: scale(1.15);
+}
+
+.tab-icon {
+    font-size: 32px; /* 放大 Emoji 圖標 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 卡片樣式 */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.header-icon-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.card-icon {
+    font-size: 24px;
+}
+
+.tab-icon-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.card h2 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 進度條樣式 */
+/* 喝水區塊共用樣式 */
+.action-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.presets {
+    display: flex;
+    gap: 8px;
+}
+
+.add-btn {
+    flex: 1;
+    background: #F2F2F7;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.add-btn:active {
+    transform: scale(0.95);
+    background: #E5E5EA;
+}
+
+.input-group {
+    display: flex;
+    gap: 8px;
+    background: #F2F2F7;
+    padding: 4px;
+    border-radius: 12px;
+}
+
+.input-group input {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 8px 12px;
+    font-size: 15px;
+    outline: none;
+}
+
+.input-group button {
+    background: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.circular-progress-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.circular-progress {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    transition: transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.large-stamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0) rotate(-15deg);
+    width: 230px;
+    height: 230px;
+    object-fit: contain;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.completed .large-stamp {
+    transform: translate(-50%, -50%) scale(1) rotate(-10deg);
+    opacity: 1;
+}
+
+.circular-progress svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.circular-progress circle {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+
+.circular-progress .bg {
+    stroke: #E5E5EA;
+}
+
+.circular-progress .fg {
+    fill: none;
+    stroke: var(--danger-color);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 565.48;
+    stroke-dashoffset: 565.48;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.5s ease, filter 0.3s ease, opacity 0.3s ease;
+}
+
+.completed .circular-progress .fg {
+    stroke: var(--success-color);
+    filter: saturate(0.3) opacity(0.4);
+}
+
+.completed .circular-progress .progress-text {
+    filter: opacity(0.3);
+    transition: filter 0.3s ease;
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.progress-text span {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.progress-text small {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.percentage-label {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--danger-color);
+}
+
+/* 達標樣式 */
+.card.completed .fg {
+    stroke: var(--success-color);
+    filter: drop-shadow(0 0 8px rgba(52, 199, 89, 0.3));
+}
+
+#exercise-card.completed .fg {
+    stroke: var(--exercise-color);
+}
+
+.card.completed .percentage-label {
+    color: var(--success-color);
+    animation: bounce 0.5s ease;
+}
+
+#exercise-card.completed .percentage-label {
+    color: var(--exercise-color);
+}
+
+.card.completed .circular-progress {
+    animation: pulse 1s infinite alternate ease-in-out;
+}
+
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* 運動清單樣式 */
+.total-status {
+    text-align: center;
+    background: #F2F2F7;
+    padding: 16px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    position: relative; /* 為印章定位 */
+    overflow: hidden;
+}
+
+.completed .total-status .status-main,
+.completed .total-status .status-sub,
+.completed .total-status .progress-bar-mini {
+    filter: saturate(0.2) opacity(0.3);
+    transition: all 0.3s ease;
+}
+
+.total-status .large-stamp {
+    width: 100px;
+    height: 100px;
+}
+
+.status-main {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.status-main span {
+    color: var(--danger-color);
+}
+
+.card.completed .status-main span {
+    color: var(--exercise-color);
+}
+
+.status-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.progress-bar-mini {
+    width: 100%;
+    height: 8px;
+    background: #E5E5EA;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar-mini .fill {
+    height: 100%;
+    width: 0%;
+    background: var(--danger-color);
+    transition: width 0.5s ease, background 0.5s ease;
+}
+
+.card.completed .fill {
+    background: var(--exercise-color);
+}
+
+.exercise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.exercise-item {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5E5EA;
+    border-radius: 18px;
+    gap: 12px;
+}
+
+.ex-main-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ex-action-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #F2F2F7;
+    padding-top: 12px;
+}
+
+.ex-mgmt-btns {
+    display: flex;
+    gap: 16px;
+}
+
+.mgmt-btn {
+    background: none;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 0;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mgmt-btn.delete-ex {
+    color: var(--danger-color);
+}
+
+.mgmt-btn:active {
+    opacity: 0.5;
+}
+
+.ex-info {
+    flex: 1;
+}
+
+.ex-name {
+    font-size: 17px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.ex-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.ex-input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ex-input-group input {
+    width: 70px;
+    padding: 10px;
+    border: 1px solid #E5E5EA;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 16px;
+    background: #F2F2F7;
+    outline: none;
+}
+
+.ex-add-btn {
+    background: var(--exercise-color);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(255, 149, 0, 0.2);
+}
+
+/* --- iPhone 風格管理區塊 --- */
+.management-section {
+    margin-top: 20px;
+    border-top: 1px solid #F2F2F7;
+    padding-top: 24px;
+}
+
+.mgmt-header h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    padding-left: 4px;
+}
+
+.mgmt-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+/* iOS 風格按鈕 */
+.ios-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ios-btn.primary {
+    background: #007AFF;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+}
+
+.ios-btn.secondary {
+    background: #F2F2F7;
+    color: #007AFF;
+}
+
+.ios-btn.text {
+    background: none;
+    color: var(--text-secondary);
+}
+
+.ios-btn:active {
+    transform: scale(0.97);
+    opacity: 0.8;
+}
+
+.btn-icon {
+    font-size: 18px;
+}
+
+/* 管理表單 */
+.mgmt-form {
+    background: #F2F2F7;
+    padding: 20px;
+    border-radius: 20px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.mgmt-form.hidden {
+    display: none;
+}
+
+.form-header h4 {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.ios-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ios-input-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding-left: 4px;
+}
+
+.ios-input-group input {
+    background: white;
+    border: 1px solid #E5E5EA;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+}
+
+.ios-input-group input:focus {
+    border-color: #007AFF;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.form-actions .ios-btn {
+    flex: 1;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 350px;
+    padding: 24px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.setting-item label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.setting-item input {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #E5E5EA;
+    font-size: 17px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.modal-actions .primary {
+    background: #007AFF;
+    color: white;
+}
+
+/* Confetti */
+#confetti-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+}
+
+/* --- 月曆樣式 --- */
+.calendar-card {
+    padding: 16px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.month-nav {
+    background: #F2F2F7;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.calendar-day:active {
+    background: #E5E5EA;
+}
+
+.calendar-day.empty {
+    cursor: default;
+}
+
+.calendar-day.today {
+    color: #007AFF;
+}
+
+.calendar-day.selected {
+    background: #E5E5EA;
+}
+
+/* 達成印章 */
+.completed-stamp {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 120%;
+    height: 120%;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.9;
+    transform: rotate(-15deg);
+}
+
+/* 詳情區塊 */
+.day-detail {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #E5E5EA;
+    animation: fadeIn 0.3s ease;
+}
+
+.day-detail.hidden {
+    display: none;
+}
+
+.day-detail h4 {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.detail-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 600;
+    background: #F2F2F7;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.datepicker-content {
+    max-width: 400px;
+    padding: 20px;
+}
+
+.datepicker-content .calendar-container {
+    padding: 0;
+}
+
+.history-tip {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+    font-style: italic;
+}
+
+/* 補登功能樣式 */
+.backfill-section {
+    margin-top: 20px;
+    padding: 16px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.backfill-section h5 {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.backfill-row {
+    display: flex;
+    gap: 12px;
+}
+
+.backfill-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.backfill-group label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.input-with-btn {
+    display: flex;
+    gap: 6px;
+}
+
+.input-with-btn input {
+    flex: 1;
+    width: 0; 
+    padding: 10px;
+    border: 1px solid #E5E5EA;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #F2F2F7;
+    outline: none;
+}
+
+.input-with-btn button {
+    background: #007AFF;
+    color: white;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+}
